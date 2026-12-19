@@ -44,3 +44,13 @@ Production build check: `cd frontend && npm run build`
 - Weather is hourly forecast data; checkpoint ETA is proportional to route distance/duration.
 - Open-Meteo is requested with `precipitation_unit=inch` and `wind_speed_unit=mph`, so rain and snowfall are already in inches/hour and wind is in mph; no further unit conversion is applied.
 - This is an assessment prototype, not a safety-critical dispatch system.
+
+## Deployment (free tiers)
+Backend on Render (Web Service, root directory `backend`):
+- Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+- Start command: `gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
+- Env vars: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=0`, `ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS` (see `backend/.env.example`).
+
+Frontend on Vercel (root directory `frontend`, framework Vite):
+- Build command: `npm run build`, output directory: `dist`
+- Env var: `VITE_API_BASE_URL=https://<your-render-service>.onrender.com` (no trailing slash; see `frontend/.env.example`).

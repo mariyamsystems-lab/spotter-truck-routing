@@ -4,6 +4,7 @@ import L from 'leaflet'
 const COLORS=['#22c55e','#eab308','#f97316','#dc2626','#7f1d1d']
 const NAMES=['Low','Moderate','High','Severe','No Travel']
 const ROUTE_COLORS=['#2563eb','#9333ea','#0891b2']
+const API_BASE=(import.meta.env.VITE_API_BASE_URL||'').replace(/\/$/,'')
 export default function App(){
  const now=new Date(); now.setMinutes(now.getMinutes()-now.getTimezoneOffset())
  const [form,setForm]=useState({origin:'Chicago, IL',destination:'St. Louis, MO',departure:now.toISOString().slice(0,16),load_lb:35000,spacing_miles:25})
@@ -18,7 +19,7 @@ export default function App(){
    if(bounds.length)mapRef.current.fitBounds(bounds,{padding:[30,30]})
  },[data,hour,selected])
  async function submit(e){e.preventDefault();setLoading(true);setError('')
-  try{const res=await fetch('/api/plan/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,load_lb:Number(form.load_lb),spacing_miles:Number(form.spacing_miles),departure:new Date(form.departure).toISOString()})});const j=await res.json();if(!res.ok)throw new Error(j.error||'Request failed');setData(j);setSelected(j.recommended_route_id);setHour(0)}catch(err){setError(err.message)}finally{setLoading(false)}}
+  try{const res=await fetch(`${API_BASE}/api/plan/`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...form,load_lb:Number(form.load_lb),spacing_miles:Number(form.spacing_miles),departure:new Date(form.departure).toISOString()})});const j=await res.json();if(!res.ok)throw new Error(j.error||'Request failed');setData(j);setSelected(j.recommended_route_id);setHour(0)}catch(err){setError(err.message)}finally{setLoading(false)}}
  const route=data?.routes[selected]
  return <div className="app"><header><h1>🚛 Weather-Aware Truck Routing</h1><p>Compare up to 3 routes by weather risk, load and travel time.</p></header>
  <form onSubmit={submit} className="panel grid">
